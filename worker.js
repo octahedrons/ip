@@ -7,26 +7,16 @@ export default {
   }
 };
 
-// https://www.beyondjava.net/elvis-operator-aka-safe-navigation-javascript-typescript
-function safe(obj) {
-  return new Proxy(obj, {
-    get: function(target, name) {
-      const result = target[name];
-      if (!!result) {
-        return result instanceof Object ? safe(result) : result;
-      }
-      return safe({});
-    }
-  });
-}
-
 async function fetchAsn(asn) {
-  if (!asn) return safe({});
+  const empty = { name: "", href: "" };
+  if (!asn) return empty;
   try {
     const r = await fetch("https://bgp.burd.se/" + asn);
-    return r.ok ? safe(await r.json()) : safe({});
+    if (!r.ok) return empty;
+    const json = (await r.json()) || {};
+    return { name: json.name || "", href: json.href || "" };
   } catch {
-    return safe({});
+    return empty;
   }
 }
 
